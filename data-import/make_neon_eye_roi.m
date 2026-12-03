@@ -67,8 +67,8 @@ function make_neon_eye_roi(subIDs)
                 in_span = sacc_mid > fixation(1,1) & sacc_mid < fixation(end,2);
                 in_look = any(sacc_mid' > fixation(:,1) + 0.005 & sacc_mid' < fixation(:,2) - 0.005, 1)';
                 pct_inside = 100 * mean(in_look(in_span));
-                if pct_inside > 5
-                    warning('%d %s: %.0f%% of saccades fall inside coded looks (should be ~0%%), skipping', subID, agent, pct_inside);
+                if ~(pct_inside <= 5) % also catches NaN when no saccades fall within the coded looks at all
+                    warning('%d %s: %.0f%% of saccades fall inside coded looks (should be ~0%%; NaN = none in the coded period), skipping', subID, agent, pct_inside);
                     continue
                 end
 
