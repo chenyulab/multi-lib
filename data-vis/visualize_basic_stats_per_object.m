@@ -15,18 +15,24 @@ if ~isfield(args, 'colormap') || isempty(args.colormap)
     args.colormap = 'gray';
 end
 
-if ~isfield(args, 'categories') || isempty(args.categories)
-    args.categories = 1:4;
-end
-
 [subs, parttable] = cIDs(subexpIDs);
 
-if ismember(12, parttable(:,2)) || ismember(58, parttable(:,2)) || ismember(59, parttable(:,2))
-    args.categories = 1:25;
-end
-
-if ismember(15, parttable(:,2))
-    args.categories = 1:11;
+if ~isfield(args, 'categories') || isempty(args.categories)
+    if any(ismember(59, parttable(:,2)))
+        % 59's derived data still uses the pre-2024 object codes (face = 22)
+        args.categories = 1:25;
+    elseif any(ismember(353, parttable(:,2)))
+        % 353's table count skips "nothing" (26), so face is 27
+        args.categories = 1:27;
+    else
+        % objects + 1 for face
+        % 3 objects (1:4) if the stimulus table has no count
+        n_obj = max(get_num_obj(unique(parttable(:,2))'));
+        if isnan(n_obj)
+            n_obj = 3;
+        end
+        args.categories = 1:n_obj+1;
+    end
 end
 
 args.persubject = 1;
