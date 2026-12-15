@@ -21,6 +21,8 @@ function sync_fixation = parse_neon(date, kidID, expID, agent)
 
     % create saccades csv file in temp backus & multiwork (if exist)
     parse_neon_saccades(date,kidID,expID,agent);
+    % create blinks csv file in temp backus & multiwork (if exist)
+    parse_neon_blinks(date,kidID,expID,agent);
     % create eyegaze file in temp backus & multiwork (if exist)
     parse_neon_eyegaze(date,kidID,expID,agent);
     % create imu csv file in temp backus & multiwork (if exist)
