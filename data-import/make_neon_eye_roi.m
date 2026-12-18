@@ -32,6 +32,7 @@ function make_neon_eye_roi(subIDs)
 
             for a = 1:2
                 agent = agents{a};
+                if ~ismember([agent '_roi.onset'], coding.Properties.VariableNames), continue; end 
 
                 % variable 1: raw coded fixations (unsmoothed)
                 onset = coding.([agent '_roi.onset']);
@@ -47,6 +48,10 @@ function make_neon_eye_roi(subIDs)
                 % and save the new variables with that same shift so they line up with the old eye ROI
                 current = get_variable(subID, ['cevent_eye_roi_' agent]);
                 check = cevent_merge_segments(fixation, 4/30, unique(fixation(:,3))');
+                if ~isequal(size(check), size(current)) && has_variable(subID, ['cevent_eye_roi_fixation_' agent])
+                    check = fixation;
+                    current = get_variable(subID, ['cevent_eye_roi_fixation_' agent]);
+                end
                 shift = 0;
                 if isequal(size(check), size(current)), shift = round((current(1,1) - check(1,1)) * 30) / 30; end
                 if ~isequal(size(check), size(current)) || abs(shift) > 1.5/30 || max(max(abs(check + [shift shift 0] - current))) > 1e-6
